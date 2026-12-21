@@ -45,7 +45,7 @@ Watch [the Pages workflow](https://github.com/readmeasmr/readmeasmr.github.io/ac
 
 ## Directory setup
 
-- Settle [the domain](domain.md) first. The intended feed is `https://readmeasmr.com/feed.xml`. Use one feed for all directories. The cover is [3000 × 3000 RGB JPEG](../web/cover.jpg). The author is Justin Bowen. The description and categories are in show.json and scripts/build.mjs.
+- The [domain](domain.md) is configured. The first episode activates `https://readmeasmr.com/feed.xml`. Use one feed for all directories. The cover is [3000 × 3000 RGB JPEG](../web/cover.jpg). The author is Justin Bowen. The description and categories are in show.json and scripts/build.mjs.
 - After the trailer is live, [test the public RSS](https://podcasters.apple.com/support/828-test-your-podcast) in Apple Podcasts and play the beginning and end. Apple requires at least one episode and publicly accessible files with [HEAD and range support](https://podcasters.apple.com/support/823-podcast-requirements).
 - In [Apple Podcasts Connect](https://podcastsconnect.apple.com/), add a show with an RSS feed. Review validation, rights, contact details and availability before submitting. [Validation guide](https://podcasters.apple.com/support/829-validate-your-podcast).
 - In [Spotify for Creators](https://creators.spotify.com/), select an existing show hosted somewhere else and enter the feed. [Spotify sends a verification code to the RSS inbox](https://support.spotify.com/sc-en/creators/article/claiming-your-podcast-on-spotify-for-creators/). Confirm ownership and check playback.

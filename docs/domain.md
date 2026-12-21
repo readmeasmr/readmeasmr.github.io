@@ -1,10 +1,12 @@
-# Connecting readmeasmr.com
+# README ASMR domain
 
-The organization site works at https://readmeasmr.github.io/ while the custom domain is pending. The registrar at setup was GoDaddy. The authoritative nameservers were darwin.ns.cloudflare.com and chloe.ns.cloudflare.com. Check that the domain is present in the correct DNS account. A parking provider can manage its own Cloudflare zone. Do not change nameservers without inventorying all records and confirming ownership.
+[readmeasmr.com](https://readmeasmr.com/) is the canonical address for the website and future podcast feed. The [GitHub organization](https://github.com/organizations/readmeasmr/settings/pages) verified the domain on December 21, 2026. Keep the TXT record at `_github-pages-challenge-readmeasmr` in place.
 
-1. Verify ownership in the [organization’s Pages settings](https://github.com/organizations/readmeasmr/settings/pages) using GitHub’s TXT challenge. Leave the verification record in place.
-2. Save a copy of the current DNS records. In [repository Pages settings](https://github.com/readmeasmr/readmeasmr.github.io/settings/pages), enter the custom domain readmeasmr.com immediately before cutover. The Actions workflow uses GitHub’s settings for this. Do not rely on a CNAME file.
-3. Replace only the conflicting parking records at the root and www. Use DNS-only mode for initial checks. Preserve all unrelated records, including mail and verification records. Check for old IPv6 parking targets too.
+Cloudflare hosts DNS. The [repository Pages settings](https://github.com/readmeasmr/readmeasmr.github.io/settings/pages) hold the custom domain. The Actions workflow publishes the site from main. Its build reads the base URL in [show.json](../show.json) for the canonical link, social preview image and RSS.
+
+## Website records
+
+All five routing records use DNS only and automatic TTL. Other subdomains are managed independently.
 
 | Type | Name | Target |
 |---|---|---|
@@ -14,7 +16,8 @@ The organization site works at https://readmeasmr.github.io/ while the custom do
 | A | @ | 185.199.111.153 |
 | CNAME | www | readmeasmr.github.io |
 
-4. Confirm GitHub's DNS check and certificate issuance for both names. Enable Enforce HTTPS once available. Check the apex loads over HTTPS and www redirects to it. Update the base in show.json to `https://readmeasmr.com/` and update the README listening link. Build, publish and run the live checks again.
-5. If cutover fails, restore the saved parking records before clearing the custom domain from Pages. Avoid leaving dangling DNS records.
+## Checks after changes
 
-See [GitHub’s custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+Run `npm run build && npm run verify-live` after deploying. Check that both the plain HTTP address and https://www.readmeasmr.com/ reach the HTTPS apex. Check certificate status and Enforce HTTPS in Pages settings.
+
+If moving the website, migrate DNS before disconnecting the Pages domain. Preserve the verification TXT and the existing feed address for podcast subscribers. See [GitHub’s custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).

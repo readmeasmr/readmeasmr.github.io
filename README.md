@@ -1,6 +1,6 @@
 # README ASMR
 
-A sleep podcast by Justin Bowen. [Listen to the rain](https://readmeasmr.github.io/) or [suggest a README](https://github.com/readmeasmr/readmeasmr.github.io/issues/new?template=suggest.md).
+A sleep podcast by Justin Bowen. [Listen to the rain](https://readmeasmr.com/) or [suggest a README](https://github.com/readmeasmr/readmeasmr.github.io/issues/new?template=suggest.md).
 
 ## Getting started
 
