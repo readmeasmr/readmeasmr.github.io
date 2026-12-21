@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>README ASMR · Recording room</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color: #faf1da;
+        background: #0c0e27;
+        margin: auto;
+        max-width: 800px;
+        padding: 1.5rem;
+        font: 1rem/1.6 system-ui;
+        color-scheme: dark;
+      }
+      h1 {
+        font: bold 1.5rem monospace;
+        color: #d7bcff;
+      }
+      #controls {
+        position: sticky;
+        top: 0;
+        background: #0c0e27;
+        border-bottom: 1px solid #3c3c63;
+        padding: 12px 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+        color: inherit;
+        background: #292849;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        border: 1px solid #55517d;
+        cursor: pointer;
+      }
+      #record,
+      a {
+        background: #cfb1ff;
+        color: #100e27;
+      }
+      button:disabled {
+        opacity: 0.46;
+        cursor: auto;
+      }
+      #copy {
+        white-space: pre-wrap;
+        font:
+          clamp(1.4rem, 3vw, 2rem) / 1.65 Georgia,
+          serif;
+        min-height: 45vh;
+        padding-bottom: 25vh;
+      }
+      output {
+        color: #ffd09e;
+        font: 1.1rem monospace;
+      }
+      p {
+        color: #c7c6e4;
+      }
+      audio {
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>README ASMR / Recording room</h1>
+    <p>
+      Choose a script or edit the text below. Allow microphone access when
+      ready. Leave a few seconds of quiet at each end. Audio stays in this tab
+      until you download it. Save each take before closing.
+    </p>
+    <div id="controls">
+      <div class="row">
+        <select aria-label="Script">
+          <option value="trailer">Trailer</option>
+          <option value="first">First reading</option>
+          <option value="custom">Your script</option>
+        </select>
+        <button id="record">Record</button
+        ><button id="pause" disabled>Pause</button
+        ><button id="stop" disabled>Stop</button><output>00:00</output>
+      </div>
+      <div id="status" role="status">Microphone off</div>
+      <div class="row">
+        <audio controls hidden></audio><a hidden>Save take</a>
+      </div>
+    </div>
+    <div
+      id="copy"
+      role="textbox"
+      aria-label="Reading script"
+      aria-multiline="true"
+      contenteditable="plaintext-only"
+    ></div>
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const record = $('#record'),
+        pause = $('#pause'),
+        stop = $('#stop'),
+        choose = $('select'),
+        link = $('a'),
+        player = $('audio'),
+        statusLine = $('#status')
+      let recorder,
+        stream,
+        timer,
+        started,
+        elapsed = 0,
+        saved = true
+      async function load() {
+        $('#copy').innerText =
+          choose.value === 'custom'
+            ? 'Paste your reading here.'
+            : await (await fetch(choose.value + '.md')).text()
+      }
+      choose.onchange = load
+      load()
+      function time() {
+        const seconds = Math.floor(
+          (elapsed + (started ? performance.now() - started : 0)) / 1000,
+        )
+        $('output').textContent = [Math.floor(seconds / 60), seconds % 60]
+          .map((n) => String(n).padStart(2, '0'))
+          .join(':')
+      }
+      function release() {
+        stream?.getTracks().forEach((track) => track.stop())
+        clearInterval(timer)
+        record.disabled = choose.disabled = false
+        pause.disabled = stop.disabled = true
+        pause.textContent = 'Pause'
+      }
+      record.onclick = async () => {
+        if (!saved) {
+          statusLine.textContent = 'Save this take first.'
+          return
+        }
+        player.pause()
+        record.disabled = choose.disabled = true
+        statusLine.textContent = 'Waiting for microphone access…'
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              autoGainControl: false,
+              noiseSuppression: false,
+              channelCount: 1,
+            },
+          })
+          recorder = new MediaRecorder(stream, { audioBitsPerSecond: 192000 })
+          const chunks = []
+          recorder.ondataavailable = (e) => {
+            if (e.data.size) chunks.push(e.data)
+          }
+          recorder.onstop = () => {
+            release()
+            if (!chunks.length) {
+              statusLine.textContent =
+                'No audio captured. Try a different microphone.'
+              return
+            }
+            const type = chunks[0].type
+            const suffix = type.includes('mp4')
+              ? 'm4a'
+              : type.includes('ogg')
+                ? 'ogg'
+                : 'webm'
+            if (link.href) URL.revokeObjectURL(link.href)
+            link.download = choose.value + '-' + Date.now() + '.' + suffix
+            link.href = player.src = URL.createObjectURL(
+              new Blob(chunks, { type }),
+            )
+            saved = false
+            player.hidden = link.hidden = false
+            statusLine.textContent =
+              'Microphone off. Listen back and save your take.'
+          }
+          recorder.start(1000)
+          player.hidden = link.hidden = true
+          pause.disabled = stop.disabled = false
+          statusLine.textContent = 'Recording locally'
+          elapsed = 0
+          started = performance.now()
+          time()
+          timer = setInterval(time, 250)
+        } catch (error) {
+          release()
+          statusLine.textContent =
+            'Could not record. Check microphone access and try again. ' +
+            error.message
+        }
+      }
+      pause.onclick = () => {
+        if (recorder.state === 'recording') {
+          recorder.pause()
+          elapsed += performance.now() - started
+          started = 0
+          pause.textContent = 'Resume'
+          statusLine.textContent = 'Paused'
+        } else {
+          recorder.resume()
+          started = performance.now()
+          pause.textContent = 'Pause'
+          statusLine.textContent = 'Recording locally'
+        }
+      }
+      stop.onclick = () => {
+        stop.disabled = pause.disabled = true
+        recorder.stop()
+      }
+      link.onclick = () => {
+        saved = true
+      }
+      window.onbeforeunload = (e) => {
+        if (!saved || record.disabled) {
+          e.preventDefault()
+          e.returnValue = true
+        }
+      }
+    </script>
+  </body>
+</html>

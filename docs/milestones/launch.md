@@ -6,3 +6,5 @@
 4. **First reading** — Read this repository’s README through the end of the FAQ. Confirm the feed keeps the trailer GUID and adds a separate full episode.
 
 See [launch work](../issues/launch.md), [main](../branches/main.md) and [reviews](../prs/README.md).
+
+See the [recording guide](../production.md), [DNS records](../domain.md) and [reading queue](../readings.md).
