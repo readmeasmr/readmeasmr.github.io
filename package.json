@@ -1,0 +1,12 @@
+{
+  "name": "readmeasmr",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --check web/player.js && node scripts/test.mjs",
+    "preview": "npm run build && python3 -m http.server 8288 --bind 127.0.0.1 --directory dist",
+    "studio": "python3 -m http.server 8290 --bind 127.0.0.1 --directory studio",
+    "prepare-episode": "node scripts/prepare.mjs",
+    "verify-live": "node scripts/verify.mjs"
+  }
+}
