@@ -2,15 +2,24 @@
 
 ## Record a first take
 
-1. Use Node 20 or newer, Python 3, FFmpeg and ffprobe. There are no packages to install. Run `npm run studio` and open [the local recording room](http://127.0.0.1:8290/) in Chrome. Only the script and recording interface are served locally. The site published on Pages excludes this folder.
-2. Start with [the trailer](../studio/trailer.md), roughly a minute with pauses. For the pilot, select **First reading**. The studio pulls the bedtime section of [this project’s README](../README.md). Edits in the prompter last only for that tab. Save any changes separately before switching scripts.
-3. Silence alerts and turn off the rain player. Put the mic a handspan away, slightly to one side. Record ten seconds of silence and a few normal lines. Play them back on headphones. Move farther back if consonants pop. For a longer session, keep a separate WAV master using your preferred recorder.
-4. Choose **Record**, approve microphone access and leave a few seconds of room tone. Aim for 80–100 words a minute with a full breath between paragraphs. Say “read me dot em dee.” Pause for section breaks. When you stumble, pause and repeat the sentence for editing.
-5. Stop and save the take. The browser keeps the unsaved audio in memory. Move the downloaded file into the ignored `recordings/` directory and back it up outside the repo. Edit mistakes before mastering. The studio can also display a script while you use an external recorder.
+1. Use Node 20 or newer, Git, curl, tar, unzip, FFmpeg and ffprobe. Python 3 runs the tests and site preview. Run `npm run studio` here and open [the local recording room](http://127.0.0.1:8291/) in Chrome. The first launch downloads about 42 MB for [Vosk Browser](https://github.com/ccoreilly/vosk-browser) and the [small US English model](https://alphacephei.com/vosk/models). The studio checks the downloads and caches them under `tmp/voice/`. Next time you can rehearse offline. GitHub Pages serves only the listener site.
+2. Choose [Trailer](../studio/trailer.md), **First reading** for this project's README, or **Your script** to paste text. **Edit script** changes this tab only. Save your text separately before closing.
+3. Select your microphone in system or browser settings before starting. Silence alerts and turn off the rain player. Put the mic a handspan away, slightly to one side. Try a short take and listen on headphones before recording a full episode.
+4. Click **Follow voice** and allow microphone access. The browser highlights recognized words and scrolls as you read. You can rehearse without saving audio. The spot may lag on whispers, names or code. Click a word to resync, or use **Restart** to return to the opening. Toggle **Following voice** off to end rehearsal. Recognition runs in your browser.
+5. Choose **Record** and leave a few seconds of room tone. Aim for 80–100 words a minute. Use **Pause** to hold both the take and prompter. **Stop** releases the microphone and opens the review.
+6. Choose **Save original** before closing the tab. Unsaved audio lives in browser memory. Back up the file outside Git and keep working copies under the ignored `recordings/` directory. For long sessions, use a separate WAV recorder alongside the prompter. Choose **Open take** to import an edited recording.
 
-## Prepare a release
+## Review and publish from the browser
 
-Choose the final public site address in [show.json](../show.json) before submitting the feed. Include the trailing slash. Set ownerEmail to a working, dedicated inbox you are willing to make public. Both the Git repository and live RSS are public. The organization contact is separate.
+Check the title, description, type and episode ID. **Prepare MP3 locally** sends mono samples to FFmpeg on this computer. Previews stay under the ignored `tmp/masters/` directory. Audition the full MP3. **Save MP3** downloads a private copy.
+
+**Publish to readmeasmr.com** asks for confirmation before it uploads. It uses your local Git credentials and an isolated checkout of main. Only the reviewed MP3 and updated show catalog go to the public repository. The [Pages workflow](https://github.com/readmeasmr/readmeasmr.github.io/actions/workflows/pages.yml) builds the website and RSS. Afterward, use `git pull --ff-only` on a clean main checkout before making local releases or running `npm run build && npm run verify-live`.
+
+To replace the trailer, select **Trailer**, record or import your new take, and keep the ID `welcome`. Prepare it and check for **Replace published audio**. The feed keeps one entry, its original date and its GUID. The new MP3 gets a fresh URL. Previous URLs and Git history stay public, and downloaded copies can persist. Use a new ID for a new episode. If the catalog changed elsewhere, save the take, pull main and restart the studio before trying again.
+
+## Prepare a release from the command line
+
+The public contact in [show.json](../show.json) is `hello@readmeasmr.com`. Before releasing a recording, confirm this address receives mail. Podcast apps send ownership codes there. The repository and the RSS feed are public, so keep the private forwarding destination in Cloudflare only. The GitHub organization contact is separate.
 
 Use the actual file path and extension for your edited take. Run each command only when the named track is ready.
 
@@ -30,7 +39,7 @@ npm run preview
 
 Open [the preview](http://127.0.0.1:8288/). Check the title, credits, MP3 link and feed. Update the date in UTC before release if the edit took several days. The build rejects future dates. Keep each released slug forever, including when correcting metadata. No episode means no public feed. The rain loop never becomes an episode.
 
-## Publish
+## Publish from the command line
 
 Only stage the release files you reviewed. Pushing main publishes automatically. A public branch exposes the committed files even before merging.
 

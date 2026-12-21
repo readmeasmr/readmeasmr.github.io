@@ -37,9 +37,13 @@ export function build(show, output) {
         Date.parse(e.date) <= Date.now(),
         'Release dates must be in the past',
       )
-      const file = 'audio/' + e.id + '.mp3'
+      const media = e.media || e.id
+      assert(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(media))
+      const file = 'audio/' + media + '.mp3'
       const url = e.url || base + file
-      const bytes = e.url ? e.bytes : statSync('episodes/' + e.id + '.mp3').size
+      const bytes = e.url
+        ? e.bytes
+        : statSync('episodes/' + (e.media || e.id) + '.mp3').size
       assert(
         https(url) &&
           !urls.has(url) &&
@@ -108,8 +112,14 @@ export function build(show, output) {
   writeFileSync(output + '/index.html', html)
   if (!live) return
   mkdirSync(output + '/audio')
-  for (const e of episodes)
-    if (e.local) cpSync('episodes/' + e.id + '.mp3', output + '/' + e.file)
+  // Keep old enclosure URLs playable for apps with a cached feed.
+  for (const e of episodes) {
+    if (!e.local) continue
+    for (const name of [e.media || e.id, ...(e.previousMedia || [])]) {
+      assert(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))
+      cpSync('episodes/' + name + '.mp3', output + '/audio/' + name + '.mp3')
+    }
+  }
   const items = episodes
     .map(
       (e) => `<item>

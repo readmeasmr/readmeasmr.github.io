@@ -25,8 +25,9 @@ for (const e of [
   { url: 'rain.mp3', bytes: statSync('web/rain.mp3').size },
   ...episodes,
 ]) {
-  const path = e.url || 'audio/' + e.id + '.mp3'
-  const bytes = e.bytes || statSync('episodes/' + e.id + '.mp3').size
+  const path = e.url || 'audio/' + (e.media || e.id) + '.mp3'
+  const bytes =
+    e.bytes || statSync('episodes/' + (e.media || e.id) + '.mp3').size
   const head = await check(path, /audio\/(mpeg|mp3)/)
   assert.equal(Number(head.headers.get('content-length')), bytes)
   const range = await check(path, /audio\/(mpeg|mp3)/, 'GET', true)

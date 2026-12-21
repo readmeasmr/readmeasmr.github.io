@@ -1,16 +1,19 @@
-// Exercise controls without requesting a real microphone.
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { strict as assert } from 'node:assert'
-const script = readFileSync('studio/index.html', 'utf8')
-  .split('<script>')[1]
-  .split('</script>')[0]
+import { tracker, words } from '../studio/alignment.mjs'
+const script = readFileSync('studio/room.mjs', 'utf8').replace(
+  /^import .*$/gm,
+  '',
+)
 const elements = new Map()
 const get = (key) => {
-  if (!elements.has(key)) elements.set(key, { pause() {}, value: 'trailer' })
+  if (!elements.has(key))
+    elements.set(key, { pause() {}, setAttribute() {}, value: 'trailer' })
   return elements.get(key)
 }
-let released = false
+let released = false,
+  take
 class Recorder {
   start() {
     this.state = 'recording'
@@ -49,15 +52,42 @@ runInNewContext(script, {
   setInterval,
   clearInterval,
   fetch: async () => ({ text: async () => 'Ready' }),
+  render: () => () => {},
+  hasUnsaved: () => false,
+  review: (blob, name) => {
+    take = { blob, name }
+  },
 })
 await get('#record').onclick()
-assert.equal(get('#status').textContent, 'Recording locally')
+assert.equal(get('#status').textContent, 'Recording locally.')
 get('#pause').onclick()
 assert.equal(get('#pause').textContent, 'Resume')
 get('#pause').onclick()
 get('#stop').onclick()
 assert(released)
-assert.match(get('a').download, /^trailer-\d+.webm$/)
-assert.equal(get('a').hidden, false)
-URL.revokeObjectURL(get('a').href)
-console.log('Passed recording controls with simulated microphone')
+assert.match(take.name, /^trailer-\d+.webm$/)
+assert.equal(take.blob.size, 6)
+const tokens = words(readFileSync('studio/trailer.md', 'utf8')).map((m) => m[0])
+const follow = tracker(tokens)
+assert.equal(follow("hi i'm justin bowman", true), 2)
+assert.equal(follow('welcome to read me'), 7)
+assert.equal(follow(''), null)
+assert.equal(follow('tonight you can close all those tabs', true), 18)
+assert.equal(follow('these days i assume', true), null)
+assert.equal(
+  follow('the installation instructions', true),
+  tokens.indexOf('instructions'),
+)
+assert.equal(
+  follow('the examples even the part about what to do if something goes wrong'),
+  tokens.indexOf('wrong'),
+)
+assert.equal(follow('let your eyes close', true), tokens.lastIndexOf('close'))
+assert.equal(follow('take a deep relaxing breath', true), null)
+assert.equal(
+  follow("and we'll start at the top of the file"),
+  tokens.length - 1,
+)
+assert.equal(tracker(['constructor', 'prototype'])('constructor prototype'), 1)
+assert.equal(tracker(['readme', 'ASMR'])('read me a s m r'), 1)
+console.log('Passed recorder, pauses, speech alignment, and ad-lib recovery')

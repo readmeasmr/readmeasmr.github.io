@@ -27,11 +27,15 @@ assert(
 mkdirSync('tmp', { recursive: true })
 mkdirSync('episodes', { recursive: true })
 const run = (app, args) => execFileSync(app, args, { encoding: 'utf8' })
+const format = input.endsWith('.pcm')
+  ? ['-f', 's16le', '-ar', '44100', '-ac', '1']
+  : []
 const ffmpeg = (...args) =>
   run('ffmpeg', [
     '-v',
     'error',
     '-nostdin',
+    ...format,
     '-i',
     input,
     '-map',
@@ -48,6 +52,7 @@ const pass = spawnSync(
     '-nostdin',
     '-hide_banner',
     '-nostats',
+    ...format,
     '-i',
     input,
     '-map',
