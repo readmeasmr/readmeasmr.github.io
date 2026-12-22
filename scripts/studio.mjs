@@ -104,6 +104,10 @@ async function prepare(req, url) {
     'Check the episode details.',
   )
   const length = Number(req.headers['content-length'])
+  const processing = field('processing') || 'level'
+  assert(['clean', 'level'].includes(processing), 'Unknown processing mode.')
+  if (processing === 'clean')
+    assert(length >= 44100 * 2, 'Record at least one second for cleanup.')
   assert(
     length > 0 && length < 550000000 && length % 2 === 0,
     'Invalid length. Use a shorter take.',
@@ -112,16 +116,40 @@ async function prepare(req, url) {
     dir = resolve('tmp/masters', token)
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const raw = dir + '/input.pcm'
+  const cleaned = dir + '/clean.pcm'
   try {
     const { createWriteStream } = await import('node:fs')
     await pipeline(req, createWriteStream(raw, { flags: 'wx' }))
+    if (processing === 'clean') {
+      const python = resolve('tmp/audio-env/bin/python')
+      assert(
+        existsSync(python),
+        'Install the optional cleanup environment in docs/production.md or choose Level only.',
+      )
+      try {
+        execFileSync(python, [resolve('scripts/cleanup.py'), raw, cleaned], {
+          stdio: 'pipe',
+        })
+      } catch {
+        assert.fail(
+          'Cleanup failed. Check the local audio environment or choose Level only.',
+        )
+      }
+    }
     writeFileSync(
       dir + '/show.json',
       JSON.stringify({ ...current, episodes: [] }),
     )
     execFileSync(
       process.execPath,
-      [resolve('scripts/prepare.mjs'), id, raw, title, description, type],
+      [
+        resolve('scripts/prepare.mjs'),
+        id,
+        processing === 'clean' ? cleaned : raw,
+        title,
+        description,
+        type,
+      ],
       { cwd: dir, stdio: 'pipe' },
     )
     const episode = JSON.parse(readFileSync(dir + '/show.json')).episodes[0]
@@ -136,6 +164,7 @@ async function prepare(req, url) {
     return { token, seconds: episode.seconds, title, id, replace: !!old }
   } finally {
     if (existsSync(raw)) unlinkSync(raw)
+    if (existsSync(cleaned)) unlinkSync(cleaned)
   }
 }
 const server = createServer(async (req, res) => {

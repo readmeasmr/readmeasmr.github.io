@@ -97,6 +97,17 @@
             rows="3"
           ></textarea>
         </label>
+        <label>
+          Voice processing
+          <select name="processing" aria-describedby="processing-note">
+            <option value="level">Level only</option>
+            <option value="clean">Clean up and level</option>
+          </select>
+        </label>
+        <div class="help" id="processing-note">
+          Cleanup reduces room noise and softens peaks with a gentle gate and
+          compressor. Your original stays unchanged.
+        </div>
         <button id="prepare">Prepare MP3 locally</button>
       </form>
       <p id="message" role="status">

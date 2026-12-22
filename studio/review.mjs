@@ -25,6 +25,7 @@ export function review(file, name, key, fresh) {
   $('#save').download = name
   $('#review').disabled = false
   const trailer = key === 'trailer'
+  form.elements.processing.value = 'level'
   form.elements.type.value = trailer ? 'trailer' : 'full'
   form.elements.id.value = trailer
     ? 'welcome'
@@ -75,7 +76,10 @@ form.onsubmit = async (e) => {
   const fields = new URLSearchParams(new FormData(form))
   clearDraft()
   busy(true)
-  message.textContent = 'Leveling your voice on this Mac…'
+  const clean = fields.get('processing') === 'clean'
+  message.textContent = clean
+    ? 'Reducing background noise and leveling your voice locally…'
+    : 'Leveling your voice locally…'
   original.pause()
   try {
     // Decode in the browser. Only mono PCM goes to the loopback encoder.
@@ -88,11 +92,11 @@ form.onsubmit = async (e) => {
     draft = await post('/prepare?' + fields, pcm)
     $('#ready').hidden = false
     message.textContent =
-      'Ready for review · ' +
+      (clean ? 'Cleaned and leveled · ' : 'Leveled · ') +
       draft.seconds +
       ' seconds. Listen before publishing.'
     master.src = $('#download').href = '/draft/' + draft.token + '.mp3'
-    $('#download').download = draft.id + '.mp3'
+    $('#download').download = draft.id + (clean ? '-clean.mp3' : '.mp3')
     $('#notice').textContent =
       'Publishing makes the finished MP3 and details public in GitHub history and the RSS feed. ' +
       (draft.replace

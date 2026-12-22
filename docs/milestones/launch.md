@@ -8,3 +8,5 @@
 See [launch work](../issues/launch.md), [main](../branches/main.md) and [reviews](../prs/README.md).
 
 See the [recording guide](../production.md), [DNS records](../domain.md) and [reading queue](../readings.md).
+
+For final trailer review, compare [optional voice cleanup](../production.md#optional-voice-cleanup) with level-only processing on the chosen microphone.

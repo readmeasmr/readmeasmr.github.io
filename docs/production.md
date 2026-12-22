@@ -9,6 +9,22 @@
 5. Choose **Record** and leave a few seconds of room tone. Aim for 80–100 words a minute. Use **Pause** to hold both the take and prompter. **Stop** releases the microphone and opens the review.
 6. Choose **Save original** before closing the tab. Unsaved audio lives in browser memory. Back up the file outside Git and keep working copies under the ignored `recordings/` directory. For long sessions, use a separate WAV recorder alongside the prompter. Choose **Open take** to import an edited recording.
 
+## Optional voice cleanup
+
+In **Review take**, select **Clean up and level** under **Voice processing**, then choose **Prepare MP3 locally**. The studio estimates room noise from quiet passages, applies spectral noise reduction, a soft gate and gentle compression, then levels the MP3. Processing happens after capture. Monitoring, recognition and the original file are unchanged.
+
+Listen on headphones to breaths, consonants and the last words of each line. Save the preview before changing settings. Choose **Level only** to compare, especially for an already quiet recording. Select the version you want and prepare it again before publishing. Both modes keep the original private.
+
+Cleanup uses an optional Python environment. On a fresh checkout with Python 3.12 or newer, run these commands once from the project root.
+
+```sh
+python3 -m venv tmp/audio-env
+tmp/audio-env/bin/python -m pip install 'numpy>=2,<3'
+tmp/audio-env/bin/python -B scripts/test-cleanup.py
+```
+
+The studio can still record and level takes without this environment. Cleanup requires at least one second of audio. It works best with a few pauses in the recording.
+
 ## Review and publish from the browser
 
 Check the title, description, type and episode ID. **Prepare MP3 locally** sends mono samples to FFmpeg on this computer. Previews stay under the ignored `tmp/masters/` directory. Audition the full MP3. **Save MP3** downloads a private copy.
