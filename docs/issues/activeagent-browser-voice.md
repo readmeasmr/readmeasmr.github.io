@@ -7,4 +7,4 @@ The prompter needs partial speech updates while keeping the microphone stream on
 - [x] Support local model load, pause, resume, stop and disposal.
 - [x] Reject cross-origin model paths and test cancellation, retries and stale results with synthetic data.
 
-Tracked in [draft PR #809](../prs/activeagent-browser-voice.md). No separate issue was opened.
+Completed in [PR #809](../prs/activeagent-browser-voice.md). No separate issue was opened.

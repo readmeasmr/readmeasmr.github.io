@@ -1,13 +1,13 @@
 # Rails and local ActiveAgent voice review
 
-[Branch](../branches/rails-activeagent.md) · [Work items](../issues/rails-activeagent.md) · [Milestone](../milestones/rails-activeagent.md)
+[Podcast PR #1](https://github.com/readmeasmr/readmeasmr.github.io/pull/1) · [Branch](../branches/rails-activeagent.md) · [Work items](../issues/rails-activeagent.md) · [Milestone](../milestones/rails-activeagent.md)
 
 The listener site and RSS use Rails views with an explicit export list for Pages. The local-only studio uses Stimulus and Turbo Streams. The episode catalog remains in Git. Browser recognition uses a verified local model through the ActiveAgent runtime. FFmpeg handles audio encoding. The optional gate, denoiser and compressor are plain Ruby.
 
 ## Upstream work
 
 - [ActiveAgent #808](activeagent-voice.md) introduces Ruby voice configuration, ordered recognition events and streamed audio input.
-- [ActiveAgent #809](activeagent-browser-voice.md) adds the JavaScript session and Vosk adapter. The Gemfile pins the combined revision. Both draft PRs passed 19 checks each.
+- [ActiveAgent #809](activeagent-browser-voice.md) adds the JavaScript session and Vosk adapter. Both PRs merged after 19 checks each. The Gemfile pins the [combined merge](https://github.com/activeagents/activeagent/commit/3d7a2039abe165380daab704a76941253e4dd0e3).
 
 ## Review steps
 

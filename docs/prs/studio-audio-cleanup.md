@@ -1,6 +1,6 @@
 # Voice cleanup review
 
-No pull request opened. The [local branch](../branches/studio-audio-cleanup.md) contains the studio controls, processor and test. Audio and the Python environment remain in ignored folders.
+[Podcast PR #1](rails-activeagent.md) includes the [studio controls](../branches/studio-audio-cleanup.md), Ruby processor and tests. Private takes and previews remain in ignored folders.
 
 - Verify that Level only is the default. Changing the processing option invalidates the previous preview.
 - Run the [cleanup tests](../production.md#optional-voice-cleanup), `bin/rails test` and `bin/rails site:export`.
