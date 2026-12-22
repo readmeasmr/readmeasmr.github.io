@@ -1,0 +1,28 @@
+<div class="row">
+  <h2><span>#</span> Episodes</h2>
+  <% if podcast.live? %>
+    <a href="feed.xml">RSS feed</a>
+  <% end %>
+</div>
+<% if podcast.live? %>
+  <% podcast.episodes.each do |episode| %>
+    <article class="episode" id="<%= episode.id %>">
+      <button data-player-target="choice" data-action="player#select" aria-label="Play <%= episode.title %>" data-src="<%= episode.media %>" data-title="<%= episode.title %>">▶</button>
+      <div>
+        <strong><%= episode.title %></strong>
+        <p><%= episode.description %></p>
+        <small><%= episode.date.to_date.iso8601 %> · <a href="<%= episode.media %>" download>MP3</a></small>
+      </div>
+    </article>
+  <% end %>
+  <div class="episode">
+    <button data-player-target="choice" data-action="player#select" aria-label="Play Rain at the window" data-src="rain.mp3" data-title="Rain at the window">▶</button>
+    Rain at the window · Ambient loop
+  </div>
+<% else %>
+  <article class="episode">
+    <img width="60" height="60" src="cover.jpg" alt="">
+    <div><strong>Welcome to README ASMR</strong><p>The first reading is on its way. Until then, settle in with the rain.</p></div>
+    <span class="tag">Coming soon</span>
+  </article>
+<% end %>

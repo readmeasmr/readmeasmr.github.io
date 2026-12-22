@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b26">
+<title>README ASMR · A sleep podcast by Justin Bowen</title>
+<meta name="description" content="Fall asleep to Justin Bowen softly reading README.md files from open source projects. Listen to gentle rain while you wait for the next reading.">
+<meta property="og:title" content="README ASMR">
+<meta property="og:description" content="Soft-spoken readings of README.md files for sleep, with Justin Bowen.">
+<meta property="og:image" content="<%= @podcast.base %>cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="<%= @podcast.base %>">
+<link rel="icon" href="moon.svg">
+<link rel="stylesheet" href="style.css">
+<% if @podcast.live? %>
+  <link rel="alternate" type="application/rss+xml" title="README ASMR" href="feed.xml">
+<% end %>
+<%= javascript_importmap_tags "listener", importmap: listener_importmap %>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="brand" href="./"><img src="moon.svg" width="36" height="36" alt="">readme<span>.asmr</span></a>
+<a href="#episodes">Episodes</a><a href="#about">About</a>
+<a class="suggest" href="https://github.com/readmeasmr/readmeasmr.github.io/issues/new?template=suggest.md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Suggest a README</a>
+</nav></header>
+<main data-controller="player" data-action="click@document->player#outside keydown.esc@document->player#escape visibilitychange@document->player#tick">
+<section class="hero" aria-labelledby="show">
+<div class="art"></div>
+<div class="wrap"><div class="intro">
+<div class="label"><svg viewBox="0 0 33 22" aria-hidden="true"><path d="M2 9v4m5-8v12m5-15v18m5-14v10m5-13v16m5-12v8m5-6v4"/></svg>A sleep podcast</div>
+<h1 id="show"><img src="title.svg" alt="README ASMR"></h1>
+<p>Fall asleep to the soft sounds of<br class="wide"> Justin Bowen reading <span>README.md</span> files.</p>
+</div></div>
+</section>
+<div class="wrap">
+<section class="player" aria-label="Audio player" id="listen">
+<audio data-player-target="audio" data-action="play->player#state pause->player#state loadedmetadata->player#progress timeupdate->player#progress volumechange->player#soundState" preload="metadata" src="rain.mp3" loop></audio>
+<button id="play" data-player-target="play" data-action="player#toggle" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></button>
+<div class="track"><strong id="track" data-player-target="track">Rain at the window</strong><small id="kind" data-player-target="kind">Ambient loop · No speech</small></div>
+<div class="timeline"><div id="wave"><div id="bars" data-player-target="bars"></div><input type="range" aria-label="Seek" min="0" max="120" value="0" step=".1" id="seek" data-player-target="seek" data-action="input->player#seek"></div>
+<div class="times"><span id="elapsed" data-player-target="elapsed">0:00</span><span id="duration" data-player-target="duration">2:00</span></div></div>
+<div class="volume"><button id="sound" data-player-target="sound" data-action="player#mute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" data-player-target="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<input aria-label="Volume" type="range" id="volume" data-player-target="volume" data-action="input->player#volume" min="0" max="1" step=".01" value=".7"></div>
+<div class="timer"><button id="sleep" data-player-target="sleep" data-action="player#toggleMenu" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 1 1 10 3.2 8 8 0 0 0 20.8 14Z"/><path d="M17 3v5m-2.5-2.5h5"/></svg><span>Sleep timer</span></button>
+<div id="options" data-player-target="options" data-action="click->player#timer" hidden><strong>Stop playing in</strong><button value="10">10 minutes</button><button value="20">20 minutes</button><button value="30">30 minutes</button><button value="60">1 hour</button><button value="0">Off</button></div></div>
+</section>
+<p role="alert" id="error" data-player-target="error"></p>
+<section id="episodes">
+<%= render "episodes", podcast: @podcast %>
+</section>
+<section id="about"><h2><span>#</span> About the show</h2>
+<p>Hi, I’m Justin Bowen. A README is the little book at the front of a software project. It tells you what someone made, why they made it, and how to get started.</p>
+<p>Here, I read those books aloud, slowly and softly. You can close your eyes. I’ll read the code blocks, too.</p>
+<a class="request" href="https://github.com/readmeasmr/readmeasmr.github.io/issues/new?template=suggest.md">Suggest a README on GitHub</a></section>
+</div>
+</main>
+<footer class="wrap"><span>© Justin Bowen</span><a href="https://github.com/readmeasmr/readmeasmr.github.io">GitHub</a><a href="cover.jpg">Cover art</a></footer>
+</body></html>

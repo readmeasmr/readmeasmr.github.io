@@ -1,0 +1,8 @@
+pin "application"
+pin "@hotwired/turbo-rails", to: "turbo.min.js"
+pin "@hotwired/stimulus", to: "stimulus.min.js"
+pin "active_agent/voice", to: "voice.js"
+pin "controllers/room_controller"
+pin "controllers/review_controller"
+pin "studio/alignment"
+pin "studio/prompter"
