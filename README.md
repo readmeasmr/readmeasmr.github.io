@@ -38,4 +38,25 @@ For tonight, let’s leave that space empty.
 
 ## Project links
 
-[Recording and publishing](docs/production.md) · [Launch checklist](docs/milestones/launch.md) · [Site source](web)
+[Recording and publishing](docs/production.md) · [Launch checklist](docs/milestones/launch.md) · [Rails views](app/views/podcast) · [Voice integration](docs/prs/rails-activeagent.md)
+
+## Run the studio
+
+Use the Ruby version in `.ruby-version`, Bundler, Git, curl, tar, unzip and FFmpeg with ffprobe.
+
+```sh
+bundle install
+bin/studio
+```
+
+Open [the recording room](http://127.0.0.1:8292/studio) or [the listener preview](http://127.0.0.1:8292/). The first studio launch verifies and caches the English model. Once cached, rehearsal and recording work offline.
+
+Rails renders ERB through ReActionView and Herb. Stimulus handles playback, recording and alignment. ActiveAgent configures speech recognition and runs the model in the browser. Turbo Streams update the private preview and publication status. Only the reviewed MP3 and episode metadata are published after explicit confirmation.
+
+```sh
+bin/rails test
+bundle exec herb analyze app/views
+RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails site:export
+```
+
+GitHub Pages serves the listener export from `dist/`. The studio is limited to loopback in development. The versioned `show.json` catalog is the source for the page and RSS. The [production guide](docs/production.md) covers releasing and replacing episodes.

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>README ASMR · Recording room</title>
+    <meta name="turbo-cache-control" content="no-cache">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag "room", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <link rel="icon" href="/moon.svg" />
+  </head>
+  <body data-controller="room review"
+        data-room-scripts-value="<%= @scripts.to_json %>"
+        data-room-voice-value="<%= @voice.to_json %>"
+        data-room-engine-value="<%= studio_voice_asset_path(asset: Studio::VoiceAssets::ENGINE) %>"
+        data-room-worklet-value="<%= asset_path "studio/processor.js" %>"
+        data-action="beforeunload@window->room#leaving">
+    <header>
+      <div>
+        <img src="/moon.svg" alt="" width="34" /><strong
+          >readme<span>.asmr</span></strong
+        >
+        <small>Recording room</small>
+      </div>
+      <button id="review" data-room-target="review" data-action="review#show" disabled>Review take</button>
+    </header>
+    <main>
+      <div class="bar">
+        <select aria-label="Script" id="script" data-room-target="script" data-action="change->room#load">
+          <option value="trailer">Trailer</option>
+          <option value="first">First reading</option>
+          <option value="custom">Your script</option>
+        </select>
+        <button id="edit" data-room-target="edit" data-action="room#edit">Edit script</button>
+        <div class="spacer"></div>
+        <button class="size" id="smaller" data-action="room#smaller" aria-label="Decrease type size">
+          A−
+        </button>
+        <button class="size" id="larger" data-action="room#larger" aria-label="Increase type size">
+          A+
+        </button>
+        <button id="reset" data-room-target="reset" data-action="room#paint">Restart</button>
+      </div>
+      <div
+        id="reader" data-room-target="reader"
+        tabindex="0"
+        role="region"
+        aria-label="Teleprompter"
+      ></div>
+      <textarea
+        id="editor" data-room-target="editor"
+        aria-label="Edit script"
+        placeholder="Paste your README here…"
+        hidden
+      ></textarea>
+      <div id="status" data-room-target="status" role="status">Click any word to set your place.</div>
+      <div class="bar" id="transport">
+        <button id="follow" data-room-target="follow" data-action="room#follow" aria-pressed="false">Follow voice</button>
+        <button id="record" data-room-target="record" data-action="room#record">Record</button>
+        <button id="pause" data-room-target="pause" data-action="room#pause" disabled>Pause</button>
+        <button id="stop" data-room-target="stop" data-action="room#stop" disabled>Stop</button>
+        <output data-room-target="clock">00:00</output>
+        <div class="spacer"></div>
+        <button id="import" data-room-target="import" data-action="room#openTake">Open take</button
+        ><input id="file" data-room-target="file" data-action="change->room#importTake" type="file" accept="audio/*,.webm,.m4a" hidden />
+      </div>
+      <div class="help">
+        Follow voice uses English speech recognition on this device. Rehearse
+        first or record while following. Click a word to resync.
+      </div>
+    </main>
+    <dialog data-review-target="dialog" data-action="close->review#silence cancel->review#cancel" aria-labelledby="dialogTitle">
+      <div class="bar">
+        <h2 id="dialogTitle">Review take</h2>
+        <div class="spacer"></div>
+        <button id="close" data-review-target="close" data-action="review#close">Close</button>
+      </div>
+      <p>Original · Private</p>
+      <audio controls id="original" data-review-target="original" data-action="play->review#pauseMaster"></audio><a id="save" data-review-target="save" data-action="review#saved">Save original</a>
+      <form action="<%= studio_previews_path %>" method="post" data-turbo="false" id="details" data-review-target="details" data-action="submit->review#prepare input->review#clear">
+        <label>Title<input required name="title" maxlength="120" /></label>
+        <div class="bar">
+          <label
+            >Type<select name="type">
+              <option value="trailer">Trailer</option>
+              <option value="full">Episode</option>
+              <option value="bonus">Bonus</option>
+            </select></label
+          >
+          <label
+            >Episode ID<input
+              required
+              name="id"
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              maxlength="60"
+              placeholder="first-file"
+          /></label>
+        </div>
+        <label
+          >Description<textarea
+            name="description"
+            required
+            maxlength="1400"
+            rows="3"
+          ></textarea>
+        </label>
+        <label>
+          Voice processing
+          <select name="processing" aria-describedby="processing-note">
+            <option value="level">Level only</option>
+            <option value="clean">Clean up and level</option>
+          </select>
+        </label>
+        <div class="help" id="processing-note">
+          Cleanup reduces room noise and softens peaks with a gentle gate and
+          compressor. Your original stays unchanged.
+        </div>
+        <button id="prepare">Prepare MP3 locally</button>
+      </form>
+      <p id="message" data-review-target="message" role="status">
+        Only the finished MP3 and episode details will be published if you
+        choose to publish.
+      </p>
+      <div id="ready" data-review-target="ready"></div>
+    </dialog>
+
+  </body>
+</html>

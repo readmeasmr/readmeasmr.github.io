@@ -5,3 +5,9 @@
 /site/
 /node_modules/
 /dist/
+/log/
+/.bundle/
+/public/assets/
+/vendor/bundle/
+/config/master.key
+__pycache__/

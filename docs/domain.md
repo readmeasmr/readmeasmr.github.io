@@ -18,6 +18,6 @@ All five routing records use DNS only and automatic TTL. Other subdomains are ma
 
 ## Checks after changes
 
-Run `npm run build && npm run verify-live` after deploying. Check that both the plain HTTP address and https://www.readmeasmr.com/ reach the HTTPS apex. Check certificate status and Enforce HTTPS in Pages settings.
+Run `bin/rails site:export site:verify` after deploying. Check that both the plain HTTP address and https://www.readmeasmr.com/ reach the HTTPS apex. Check certificate status and Enforce HTTPS in Pages settings.
 
 If moving the website, migrate DNS before disconnecting the Pages domain. Preserve the verification TXT and the existing feed address for podcast subscribers. See [GitHub’s custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).

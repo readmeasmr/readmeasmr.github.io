@@ -1,0 +1,16 @@
+<%= turbo_stream.update "ready" do %>
+  <p role="status"><%= params[:processing] == "clean" ? "Cleaned and leveled" : "Leveled" %> · <%= @draft[:seconds] %> seconds. Listen before publishing.</p>
+  <audio id="master" controls src="<%= studio_preview_path(@draft[:token], format: :mp3) %>" data-action="play->review#pauseOriginal"></audio>
+  <%= link_to "Save MP3", studio_preview_path(@draft[:token], format: :mp3), download: "#{@draft[:id]}#{'-clean' if params[:processing] == 'clean'}.mp3", data: { turbo: false } %>
+  <p>Publishing makes the finished MP3 and details public in GitHub history and the RSS feed.
+    <% if @draft[:replace] %>
+      This replaces the existing episode. Previous downloads and links keep working.
+    <% else %>
+      This adds a new feed entry.
+    <% end %>
+  </p>
+  <% label = @draft[:replace] ? "Replace published audio" : "Publish to readmeasmr.com" %>
+  <%= button_to label, studio_preview_publication_path(@draft[:token]), id: "publish",
+      form: { data: { turbo_confirm: "#{label} for “#{@draft[:title]}” publicly on GitHub and RSS?",
+                      action: "turbo:submit-start->review#publishing turbo:submit-end->review#published" } } %>
+<% end %>
